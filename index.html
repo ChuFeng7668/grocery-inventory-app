@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GroceryTrack – Inventory & Accounting</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="brand">🛒 GroceryTrack</div>
+    <div class="nav-tabs">
+      <button class="tab-btn active" data-tab="inventory">Inventory</button>
+      <button class="tab-btn" data-tab="accounting">Accounting</button>
+      <button class="tab-btn" data-tab="reports">Reports</button>
+    </div>
+  </nav>
+
+  <!-- INVENTORY TAB -->
+  <section id="tab-inventory" class="tab-content active">
+    <div class="section-header">
+      <h2>Inventory Management</h2>
+      <button id="openAddModal" class="btn btn-primary">+ Add Item</button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+      <div class="card">
+        <span class="card-label">Total Items</span>
+        <span class="card-value" id="totalItems">0</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Low Stock</span>
+        <span class="card-value warning" id="lowStockCount">0</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Inventory Value</span>
+        <span class="card-value" id="totalValue">₹0.00</span>
+      </div>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Search items..." />
+      <select id="categoryFilter">
+        <option value="">All Categories</option>
+        <option value="Grains">Grains</option>
+        <option value="Dairy">Dairy</option>
+        <option value="Beverages">Beverages</option>
+        <option value="Snacks">Snacks</option>
+        <option value="Vegetables">Vegetables</option>
+        <option value="Spices">Spices</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <!-- Inventory Table -->
+    <div class="table-wrapper">
+      <table id="inventoryTable">
+        <thead>
+          <tr>
+            <th>Item Name</th>
+            <th>Category</th>
+            <th>Qty</th>
+            <th>Unit</th>
+            <th>Buy Price (₹)</th>
+            <th>Sell Price (₹)</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="inventoryBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ACCOUNTING TAB -->
+  <section id="tab-accounting" class="tab-content">
+    <div class="section-header">
+      <h2>Accounting Ledger</h2>
+      <button id="openTxnModal" class="btn btn-primary">+ Record Transaction</button>
+    </div>
+
+    <div class="summary-cards">
+      <div class="card">
+        <span class="card-label">Total Sales</span>
+        <span class="card-value success" id="totalSales">₹0.00</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Total Purchases</span>
+        <span class="card-value danger" id="totalPurchases">₹0.00</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Net Profit</span>
+        <span class="card-value" id="netProfit">₹0.00</span>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table id="ledgerTable">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Amount (₹)</th>
+            <th>Note</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- REPORTS TAB -->
+  <section id="tab-reports" class="tab-content">
+    <div class="section-header">
+      <h2>Reports</h2>
+      <button class="btn btn-secondary" onclick="exportCSV()">⬇ Export CSV</button>
+    </div>
+    <div class="report-grid">
+      <div class="report-card">
+        <h3>Top Selling Items</h3>
+        <ul id="topSelling"></ul>
+      </div>
+      <div class="report-card">
+        <h3>Low Stock Alerts</h3>
+        <ul id="lowStockList"></ul>
+      </div>
+      <div class="report-card">
+        <h3>Monthly Summary</h3>
+        <div id="monthlySummary"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADD/EDIT ITEM MODAL -->
+  <div id="itemModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add New Item</h3>
+        <button class="close-btn" onclick="closeModal('itemModal')">✕</button>
+      </div>
+      <form id="itemForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Item Name *</label>
+            <input type="text" id="itemName" required placeholder="e.g. Basmati Rice" />
+          </div>
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="itemCategory" required>
+              <option value="">Select...</option>
+              <option>Grains</option>
+              <option>Dairy</option>
+              <option>Beverages</option>
+              <option>Snacks</option>
+              <option>Vegetables</option>
+              <option>Spices</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Quantity *</label>
+            <input type="number" id="itemQty" required min="0" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label>Unit</label>
+            <select id="itemUnit">
+              <option>kg</option>
+              <option>g</option>
+              <option>litre</option>
+              <option>ml</option>
+              <option>pcs</option>
+              <option>packet</option>
+              <option>dozen</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Buy Price (₹) *</label>
+            <input type="number" id="itemBuyPrice" required min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="form-group">
+            <label>Sell Price (₹) *</label>
+            <input type="number" id="itemSellPrice" required min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="form-group">
+            <label>Low Stock Threshold</label>
+            <input type="number" id="itemThreshold" min="0" placeholder="5" value="5" />
+          </div>
+          <div class="form-group">
+            <label>Expiry Date</label>
+            <input type="date" id="itemExpiry" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('itemModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TRANSACTION MODAL -->
+  <div id="txnModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Record Transaction</h3>
+        <button class="close-btn" onclick="closeModal('txnModal')">✕</button>
+      </div>
+      <form id="txnForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Type *</label>
+            <select id="txnType" required>
+              <option value="sale">Sale (Out)</option>
+              <option value="purchase">Purchase (In)</option>
+              <option value="expense">Expense</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Item</label>
+            <select id="txnItem"><option value="">-- Select Item --</option></select>
+          </div>
+          <div class="form-group">
+            <label>Quantity</label>
+            <input type="number" id="txnQty" min="0" step="0.01" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label>Amount (₹) *</label>
+            <input type="number" id="txnAmount" required min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="form-group full-width">
+            <label>Note</label>
+            <input type="text" id="txnNote" placeholder="Optional note..." />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('txnModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
